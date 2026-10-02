@@ -346,7 +346,7 @@ class CSVConverterApp(ttk.Window):
     def __init__(self):
         super().__init__(themename="cosmo")
 
-        self.title("CSV Converter 1.4.4")
+        self.title("CSV Converter 1.4.5")
 
         # Set window icon
         try:

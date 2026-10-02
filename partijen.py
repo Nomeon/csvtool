@@ -284,39 +284,15 @@ def VH(
     else:
         df = df[~df["Productcode"].isin(bulk_file)]
 
-        # Split it on deel 1 and deel 2 based on the following rules:
-        # - up to and including WS106 -> deel 1
-        # - from WS107 and higher -> deel 2
-        # - Name contains LVLS 63, LVLQ 21, LVLQ 75, MDF 18, MDFO 18 -> deel 1
-        # - Material is SPANO and thickness is 10 -> deel 1
-        deel1_conditions = (
-            df["Station"].str.extract(r"WS(\d+)", expand=False).astype(float) <= 106
-        ) | df["OnderdeelNaam"].str.contains(
-            "LVLS 63|LVLQ 21|LVLQ 75|MDF 18|MDFO 18", na=False
-        ) | (
-            (df["Materiaal vH"] == "SPANO") & (df["Dikte vH"] == 10)
-        )
-        df_deel1 = df[deel1_conditions]
-        df_deel2 = df[~deel1_conditions]
-        if not df_deel1.empty:
-            df_deel1 = helpers.custom_groupby(
-                df_deel1,
+        # Export all regular Van Hulst parts as one delivery.
+        if not df.empty:
+            df = helpers.custom_groupby(
+                df,
                 ["Order", "OnderdeelNaam", "Productcode", "Modulenaam"],
                 ["AantalvH"],
             )
-            df_deel1.to_csv(
-                f"{path}/{ordernummer}-{project}-{bouwnummer_kort}-VH-1.csv",
-                index=False,
-                sep=";",
-            )
-        if not df_deel2.empty:
-            df_deel2 = helpers.custom_groupby(
-                df_deel2,
-                ["Order", "OnderdeelNaam", "Productcode", "Modulenaam"],
-                ["AantalvH"],
-            )
-            df_deel2.to_csv(
-                f"{path}/{ordernummer}-{project}-{bouwnummer_kort}-VH-2.csv",
+            df.to_csv(
+                f"{path}/{ordernummer}-{project}-{bouwnummer_kort}-VH.csv",
                 index=False,
                 sep=";",
             )
